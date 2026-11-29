@@ -1,0 +1,26 @@
+[Unit]
+Description=Rollladen-Steuerung (Nobily/Dooya 433 MHz)
+After=network-online.target time-sync.target
+Wants=network-online.target
+
+[Service]
+User=rollladen
+Group=rollladen
+SupplementaryGroups=gpio spi dialout
+Environment=PYTHONPATH=/opt/rollladen
+Environment=ROLLLADEN_WEB=/opt/rollladen/web
+Environment=ROLLLADEN_STATE=/var/lib/rollladen
+Environment=LG_WD=/var/lib/rollladen
+ExecStart=/usr/bin/python3 -m rollladen
+StateDirectory=rollladen
+WorkingDirectory=/var/lib/rollladen
+# Port 80 ohne root
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+# genaueres Funk-Timing
+CPUSchedulingPolicy=fifo
+CPUSchedulingPriority=20
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

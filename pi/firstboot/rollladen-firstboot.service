@@ -1,0 +1,13 @@
+[Unit]
+Description=Rollladen-Steuerung: Ersteinrichtung
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=!/etc/rollladen/installed
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash @DIR@/firstboot.sh
+TimeoutStartSec=45min
+
+[Install]
+WantedBy=multi-user.target

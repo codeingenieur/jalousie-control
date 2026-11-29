@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rollläden">
+<meta name="theme-color" content="#1f5f8b">
+<title>Rollläden</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f5f8b'/%3E%3Cg fill='%23fff'%3E%3Crect x='14' y='14' width='36' height='5' rx='2'/%3E%3Crect x='14' y='23' width='36' height='5' rx='2'/%3E%3Crect x='14' y='32' width='36' height='5' rx='2'/%3E%3Crect x='14' y='41' width='36' height='5' rx='2'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{--bg:#f3f5f7;--card:#fff;--fg:#1b2733;--mut:#6b7a89;--line:#e1e6eb;--pri:#1f5f8b;--pri2:#e6f0f7;--ok:#2e8b57;--warn:#c0392b;--r:16px}
+@media (prefers-color-scheme:dark){:root{--bg:#11161b;--card:#1b232b;--fg:#e8eef3;--mut:#93a2b0;--line:#2a343e;--pri:#5aa9de;--pri2:#1f3342;--ok:#5cc28a;--warn:#ef6f61}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg);padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:baseline;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 18px 6px}
+header h1{margin:0;font-size:26px}
+#clock{font-size:22px;font-variant-numeric:tabular-nums;color:var(--mut)}
+main{padding:6px 12px;max-width:640px;margin:0 auto}
+.card{background:var(--card);border-radius:var(--r);padding:16px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card h2{margin:0 0 12px;font-size:19px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h3{margin:16px 0 8px;font-size:16px;color:var(--mut);font-weight:600}
+.btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.big{border:0;border-radius:14px;padding:18px 6px;font-size:18px;font-weight:600;background:var(--pri2);color:var(--pri);display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;transition:transform .08s}
+.big:active{transform:scale(.95)}
+.big svg{width:34px;height:34px}
+.big.stop{background:var(--bg);color:var(--fg)}
+.big.dis{opacity:.4}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.mut{color:var(--mut);font-size:15px}
+.sun{display:flex;gap:18px;flex-wrap:wrap}
+.sun div{display:flex;flex-direction:column}
+.sun b{font-size:20px;font-variant-numeric:tabular-nums}
+button{font:inherit}
+.btn{border:0;border-radius:12px;padding:11px 16px;background:var(--pri);color:#fff;font-weight:600;cursor:pointer}
+.btn.sec{background:var(--pri2);color:var(--pri)}
+.btn.ghost{background:transparent;color:var(--pri);padding:8px 10px}
+.btn.danger{background:transparent;color:var(--warn)}
+.btn.sm{padding:7px 12px;font-size:15px}
+.btn.full{width:100%;margin-top:10px;padding:14px}
+.sw{position:relative;width:52px;height:32px;flex:none}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:var(--line);border-radius:20px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:26px;height:26px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw input:checked+span{background:var(--ok)}
+.sw input:checked+span:before{transform:translateX(20px)}
+.sched{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+.sched:first-of-type{border-top:0}
+.sched .ic{width:42px;height:42px;border-radius:12px;background:var(--pri2);color:var(--pri);display:flex;align-items:center;justify-content:center;flex:none}
+.sched .ic svg{width:24px;height:24px}
+.sched .tx{flex:1;min-width:0}
+.sched .tx b{display:block}
+.sched.off{opacity:.45}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;border:0;background:none;padding:10px 0 12px;color:var(--mut);font-size:13px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+nav button svg{width:26px;height:26px}
+nav button.act{color:var(--pri)}
+label.f{display:block;margin:12px 0 4px;font-size:15px;color:var(--mut)}
+input[type=text],input[type=number],input[type=time],select{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}
+.seg{display:flex;background:var(--bg);border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{flex:1;border:0;background:none;padding:10px 6px;border-radius:10px;color:var(--fg);cursor:pointer;min-width:60px}
+.seg button.on{background:var(--card);color:var(--pri);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.days{display:flex;gap:6px}
+.days button{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 0;color:var(--fg);cursor:pointer}
+.days button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.chips{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input{text-align:center}
+.stepper button{width:52px;flex:none}
+.preview{margin-top:14px;padding:12px;border-radius:12px;background:var(--pri2);color:var(--pri);font-weight:600;text-align:center}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.sheet{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0 0 4px}
+.acts{display:flex;gap:10px;margin-top:18px}
+.acts .btn{flex:1;padding:14px}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
+.warn{background:#fdecea;color:#8a1f12;border-radius:12px;padding:12px 14px;margin:12px 0}
+@media (prefers-color-scheme:dark){.warn{background:#3a1f1c;color:#ffb4a8}}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:24px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;max-width:90vw;text-align:center}
+#toast.show{opacity:.95}
+.count{font-size:56px;font-weight:700;text-align:center;color:var(--pri);margin:10px 0}
+details summary{cursor:pointer;color:var(--mut);padding:4px 0}
+.log{font-size:14px;color:var(--mut);margin:6px 0 0;padding:0;list-style:none}
+.log li{padding:3px 0}
+.hint{font-size:14px;color:var(--mut);margin-top:6px}
+</style>
+</head>
+<body>
+<header><h1>Rollläden</h1><div id="clock">--:--</div></header>
+<main id="main"><div class="card">Lade…</div></main>
+<nav>
+  <button data-t="ctl" class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 8h16M4 12h16M4 16h16"/></svg>Bedienen</button>
+  <button data-t="sch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Zeitplan</button>
+  <button data-t="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Einstellungen</button>
+</nav>
+<div id="modal"></div>
+<div id="toast"></div>
+<script>
+const ICON={
+ up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>',
+ stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>',
+ down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'
+};
+const BTN=['up','stop','down'], BNAME={up:'Hoch',stop:'Stopp',down:'Runter'};
+const TYPES=['Uhrzeit','Sonnenaufgang','Sonnenuntergang','Morgendämmerung','Abenddämmerung'];
+const SUNKEY=[null,'sunrise','sunset','dawn','dusk'];
+const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
+let S=null, tab='ctl', editing=false;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hm=m=>m==null||m<0?'--:--':String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const toMin=v=>{if(!v)return -1;const[a,b]=v.split(':').map(Number);return a*60+b};
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2200)}
+async function post(path,data,json){
+  const r=await fetch(path,{method:'POST',headers:{'Content-Type':json?'application/json':'application/x-www-form-urlencoded'},body:json?JSON.stringify(data):new URLSearchParams(data)});
+  const t=await r.text(); if(!r.ok) throw new Error(t||r.statusText); return t;
+}
+async function load(){
+  try{S=await (await fetch('/api/state',{cache:'no-store'})).json()}catch(e){toast('Keine Verbindung');return}
+  $('#clock').textContent=S.time||'--:--';
+  render();
+}
+function render(){ if(!S)return; ({ctl:renderCtl,sch:renderSch,set:renderSet})[tab](); }
+function hasCode(d,b){return d[b]&&d[b].length>0}
+function devName(i){return i<0||!S.devices[i]?'Alle':S.devices[i].name}
+
+// ---------- Bedienen ----------
+function btnRow(dev,ok){
+  return '<div class="btns">'+BTN.map(b=>`<button class="big ${b==='stop'?'stop':''} ${ok(b)?'':'dis'}" onclick="cmd(${dev},'${b}')">${ICON[b]}${BNAME[b]}</button>`).join('')+'</div>';
+}
+function renderCtl(){
+  let h='';
+  if(!S.radioOk) h+='<div class="warn"><b>Funkmodul nicht gefunden.</b> '+esc(S.radioMsg||'Bitte die Verkabelung des CC1101 prüfen.')+(S.platform==='pi'?' <a href="/hardware">Bericht der Hardware-Erkennung</a>':'')+'</div>';
+  if(!S.timeOk) h+='<div class="warn">Uhrzeit noch nicht synchronisiert – die Zeitschaltuhr startet, sobald Internet da ist.</div>';
+  if(S.devices.length>1) h+=`<div class="card"><h2>Alle</h2>${btnRow(-1,b=>S.devices.some(d=>hasCode(d,b)))}</div>`;
+  S.devices.forEach((d,i)=>{
+    const none=BTN.every(b=>!hasCode(d,b));
+    h+=`<div class="card"><h2>${esc(d.name)}</h2>${btnRow(i,b=>hasCode(d,b))}${none?'<div class="hint">Noch nicht angelernt → Einstellungen</div>':''}</div>`;
+  });
+  // Automatik
+  const next=S.schedules.map((s,i)=>({s,i})).filter(x=>x.s.en&&x.s.nextKey>=0).sort((a,b)=>a.s.nextKey-b.s.nextKey)[0];
+  h+=`<div class="card"><h2>Automatik <label class="sw"><input type="checkbox" ${S.paused?'':'checked'} onchange="setPause(!this.checked)"><span></span></label></h2>`;
+  if(S.paused) h+='<div class="mut">Pausiert – Zeitplan wird nicht ausgeführt (z.B. im Urlaub).</div>';
+  else if(next) h+=`<div class="mut">Als Nächstes</div><div style="font-size:19px;font-weight:600">${BNAME[BTN[next.s.act]]} · ${esc(next.s.next)}</div>`;
+  else h+='<div class="mut">Kein Zeitplan aktiv.</div>';
+  if(S.sun) h+=`<h3>Heute</h3><div class="sun"><div><span class="mut">Sonnenaufgang</span><b>${hm(S.sun.sunrise)}</b></div><div><span class="mut">Sonnenuntergang</span><b>${hm(S.sun.sunset)}</b></div></div>`;
+  h+='</div>';
+  h+=`<div class="card"><details><summary>Letzte Aktionen</summary><ul class="log">${S.log.map(l=>'<li>'+esc(l)+'</li>').join('')||'<li>–</li>'}</ul></details></div>`;
+  $('#main').innerHTML=h;
+}
+async function cmd(dev,act){
+  if(navigator.vibrate)navigator.vibrate(25);
+  try{await post('/api/cmd',{dev,act});toast(BNAME[act]+' gesendet')}catch(e){toast(e.message)}
+  setTimeout(load,400);
+}
+async function setPause(p){try{await post('/api/pause',{paused:p?1:0});toast(p?'Automatik pausiert':'Automatik an')}catch(e){toast(e.message)}load()}
+
+// ---------- Zeitplan ----------
+function daysText(d){
+  if(d===127)return'Täglich'; if(d===31)return'Mo–Fr'; if(d===96)return'Sa+So'; if(!d)return'Nie';
+  return WD.filter((_,i)=>d&(1<<i)).join(', ');
+}
+function offText(o){return o?(o>0?' +':' −')+Math.abs(o)+' Min':''}
+function schedText(s){
+  let t=s.type===0?hm(s.time)+' Uhr':TYPES[s.type]+offText(s.off);
+  if(s.type>0&&s.minT>=0)t+=', frühestens '+hm(s.minT);
+  if(s.type>0&&s.maxT>=0)t+=', spätestens '+hm(s.maxT);
+  return t;
+}
+function renderSch(){
+  let h='<div class="card"><h2>Zeitplan</h2>';
+  if(!S.schedules.length) h+='<div class="mut">Noch keine Einträge. Z.B. „Hoch bei Sonnenaufgang“ und „Runter 15 Min nach Sonnenuntergang“.</div>';
+  S.schedules.forEach((s,i)=>{
+    h+=`<div class="sched ${s.en?'':'off'}" onclick="editSched(${i})"><div class="ic">${ICON[BTN[s.act]]}</div>
+      <div class="tx"><b>${BNAME[BTN[s.act]]}${S.devices.length>1?' · '+esc(devName(s.dev)):''}</b>
+      <span class="mut">${esc(schedText(s))} · ${daysText(s.days)}</span>
+      ${s.en&&s.next?`<div class="mut">Nächstes Mal: ${esc(s.next)}</div>`:''}</div>
+      <label class="sw" onclick="event.stopPropagation()"><input type="checkbox" ${s.en?'checked':''} onchange="toggleSched(${i},this.checked)"><span></span></label></div>`;
+  });
+  h+='<button class="btn full" onclick="editSched(-1)">+ Neuer Eintrag</button></div>';
+  if(S.sun) h+=`<div class="card"><h2>Sonnenzeiten heute</h2>
+    <div class="row"><span>Morgendämmerung</span><b>${hm(S.sun.dawn)}</b></div>
+    <div class="row"><span>Sonnenaufgang</span><b>${hm(S.sun.sunrise)}</b></div>
+    <div class="row"><span>Sonnenuntergang</span><b>${hm(S.sun.sunset)}</b></div>
+    <div class="row"><span>Abenddämmerung</span><b>${hm(S.sun.dusk)}</b></div></div>`;
+  $('#main').innerHTML=h;
+}
+function cleanSched(){return S.schedules.map(({next,nextKey,...r})=>r)}
+async function saveCfg(msg){
+  const body={lat:S.cfg.lat,lon:S.cfg.lon,repeats:S.cfg.repeats,timing:S.cfg.timing,devices:S.devices,schedules:cleanSched()};
+  try{await post('/api/config',body,true);if(msg)toast(msg)}catch(e){toast('Fehler: '+e.message)}
+  await load();
+}
+function toggleSched(i,on){S.schedules[i].en=on;saveCfg(on?'Aktiviert':'Deaktiviert')}
+
+let E=null, EI=-1;
+function editSched(i){
+  EI=i; E=i<0?{en:true,days:127,type:1,time:420,off:0,minT:-1,maxT:-1,act:0,dev:-1}:{...S.schedules[i]};
+  editing=true; drawEditor();
+}
+function previewMin(){
+  if(E.type===0)return E.time;
+  if(!S.sun)return null;
+  let b=S.sun[SUNKEY[E.type]]; if(b<0)return null;
+  let t=b+E.off; if(E.minT>=0&&t<E.minT)t=E.minT; if(E.maxT>=0&&t>E.maxT)t=E.maxT;
+  return Math.max(0,Math.min(1439,t));
+}
+function drawEditor(){
+  const sun=E.type>0;
+  let h=`<div class="modal" onclick="if(event.target===this)closeEd()"><div class="sheet">
+  <h2>${EI<0?'Neuer Eintrag':'Eintrag bearbeiten'}</h2>
+  <label class="f">Was soll passieren?</label>
+  <div class="seg">${[0,2,1].map(a=>`<button class="${E.act===a?'on':''}" onclick="E.act=${a};drawEditor()">${BNAME[BTN[a]]}</button>`).join('')}</div>`;
+  if(S.devices.length>1) h+=`<label class="f">Welcher Rollladen?</label><select onchange="E.dev=+this.value">
+    <option value="-1" ${E.dev<0?'selected':''}>Alle</option>${S.devices.map((d,i)=>`<option value="${i}" ${E.dev===i?'selected':''}>${esc(d.name)}</option>`).join('')}</select>`;
+  h+=`<label class="f">Wann?</label><select onchange="E.type=+this.value;drawEditor()">${TYPES.map((t,i)=>`<option value="${i}" ${E.type===i?'selected':''}>${t}</option>`).join('')}</select>`;
+  if(!sun) h+=`<label class="f">Uhrzeit</label><input type="time" value="${hm(E.time)}" onchange="E.time=Math.max(0,toMin(this.value));upd()">`;
+  else{
+    h+=`<label class="f">Verschieben um (Minuten, minus = früher)</label>
+    <div class="stepper"><button class="btn sec" onclick="E.off-=5;drawEditor()">−5</button>
+    <input type="number" value="${E.off}" step="1" onchange="E.off=parseInt(this.value)||0;upd()">
+    <button class="btn sec" onclick="E.off+=5;drawEditor()">+5</button></div>
+    <label class="f">Frühestens (optional)</label><input type="time" value="${E.minT>=0?hm(E.minT):''}" onchange="E.minT=toMin(this.value);upd()">
+    <label class="f">Spätestens (optional)</label><input type="time" value="${E.maxT>=0?hm(E.maxT):''}" onchange="E.maxT=toMin(this.value);upd()">
+    <div class="hint">Praktisch im Sommer: z.B. Hoch bei Sonnenaufgang, aber frühestens 07:00.</div>`;
+  }
+  h+=`<label class="f">An welchen Tagen?</label><div class="days">${WD.map((w,i)=>`<button class="${E.days&(1<<i)?'on':''}" onclick="E.days^=${1<<i};drawEditor()">${w}</button>`).join('')}</div>
+  <div class="chips"><button class="btn sec sm" onclick="E.days=127;drawEditor()">Täglich</button><button class="btn sec sm" onclick="E.days=31;drawEditor()">Mo–Fr</button><button class="btn sec sm" onclick="E.days=96;drawEditor()">Wochenende</button></div>
+  <div class="preview" id="pv"></div>
+  <div class="acts">${EI>=0?'<button class="btn danger" onclick="delSched()">Löschen</button>':''}<button class="btn sec" onclick="closeEd()">Abbrechen</button><button class="btn" onclick="saveSched()">Speichern</button></div>
+  </div></div>`;
+  const old=$('#modal .sheet'), sc=old?old.scrollTop:0;
+  $('#modal').innerHTML=h; $('#modal .sheet').scrollTop=sc; upd();
+}
+function upd(){const p=previewMin();$('#pv').textContent=p==null?'Heute nicht verfügbar':`Heute wäre das um ${hm(p)} Uhr`}
+function closeEd(){$('#modal').innerHTML='';editing=false;E=null}
+async function saveSched(){
+  if(!E.days){toast('Bitte mindestens einen Tag wählen');return}
+  if(EI<0)S.schedules.push(E);else S.schedules[EI]=E;
+  closeEd(); await saveCfg('Gespeichert');
+}
+async function delSched(){if(!confirm('Eintrag löschen?'))return;S.schedules.splice(EI,1);closeEd();await saveCfg('Gelöscht')}
+
+// ---------- Einstellungen ----------
+function renderSet(){
+  const c=S.cfg,t=c.timing;
+  let h=`<div class="card"><h2>Rollläden</h2>
+  <div class="hint">Zum Anlernen: „Anlernen“ tippen und dann innerhalb von 15 Sekunden die passende Taste der Original-Fernbedienung kurz drücken – nah am Gerät.</div>`;
+  S.devices.forEach((d,i)=>{
+    h+=`<h3>Rollladen ${i+1}</h3><input type="text" value="${esc(d.name)}" onchange="S.devices[${i}].name=this.value.trim()||'Rollladen';saveCfg('Name gespeichert')">`;
+    BTN.forEach(b=>{
+      h+=`<div class="row"><div><b>${BNAME[b]}</b><div class="code mut">${hasCode(d,b)?esc(d[b].join(', ')):'nicht angelernt'}</div></div>
+      <div style="display:flex;gap:6px;flex:none"><button class="btn sec sm" onclick="learnStart(${i},'${b}')">Anlernen</button>${hasCode(d,b)?`<button class="btn ghost sm" onclick="cmd(${i},'${b}')">Test</button>`:''}</div></div>`;
+    });
+    h+=`<details><summary>Codes von Hand eingeben</summary>
+      ${BTN.map(b=>`<label class="f">${BNAME[b]} (Hex, mehrere mit Komma)</label><input type="text" class="code" value="${esc((d[b]||[]).join(', '))}" onchange="setCodes(${i},'${b}',this.value)">`).join('')}
+      <button class="btn sec sm" style="margin-top:10px" onclick="derive(${i})">Stopp &amp; Runter aus Hoch ableiten</button>
+      <div class="hint">Nur für Standard-Dooya-Codes (…11 = Hoch, …55 = Stopp, …33 = Runter). Danach testen.</div></details>`;
+    if(S.devices.length>1) h+=`<button class="btn danger sm" onclick="delDev(${i})">Rollladen ${i+1} entfernen</button>`;
+  });
+  h+=`<button class="btn sec full" onclick="addDev()">+ Weiteren Rollladen hinzufügen</button></div>`;
+
+  h+=`<div class="card"><h2>Standort</h2><div class="hint">Für Sonnenauf- und -untergang. Koordinaten z.B. in Google Maps: lange auf das Haus tippen, die Zahlen oben kopieren.</div>
+  <label class="f">Breitengrad</label><input type="number" step="0.0001" id="lat" value="${c.lat}">
+  <label class="f">Längengrad</label><input type="number" step="0.0001" id="lon" value="${c.lon}">
+  <label class="f">…oder beides einfügen</label><input type="text" placeholder="z.B. 53.5300, 8.1100" onchange="pasteLoc(this.value)">
+  <button class="btn full" onclick="saveLoc()">Standort speichern</button>
+  ${S.sun?`<div class="hint">Heute: Sonnenaufgang ${hm(S.sun.sunrise)}, Sonnenuntergang ${hm(S.sun.sunset)}</div>`:''}</div>`;
+
+  h+=`<div class="card"><details><summary><b>Funk (Experten)</b></summary>
+  <label class="f">Wiederholungen pro Tastendruck</label><input type="number" min="1" max="20" id="rep" value="${c.repeats}">
+  <div class="hint">Die Zeiten werden beim Anlernen automatisch von der Original-Fernbedienung übernommen.</div>
+  <label class="f">Startimpuls high / low (µs)</label><div style="display:flex;gap:8px"><input type="number" id="thh" value="${t.hh}"><input type="number" id="thl" value="${t.hl}"></div>
+  <label class="f">Kurz / Lang (µs)</label><div style="display:flex;gap:8px"><input type="number" id="ts" value="${t.s}"><input type="number" id="tl" value="${t.l}"></div>
+  <label class="f">Pause nach Telegramm (µs)</label><input type="number" id="tgap" value="${t.gap}">
+  <button class="btn full" onclick="saveRadio()">Speichern</button></details></div>`;
+
+  h+=`<div class="card"><h2>System</h2>
+  <div class="row"><span>Adresse</span><span class="code">http://${esc(S.ip)} · ${esc(S.host||'rollladen')}.local</span></div>
+  <div class="row"><span>WLAN-Empfang</span><span>${S.rssi==null?'Kabel / unbekannt':S.rssi+' dBm'}</span></div>
+  <div class="row"><span>Funkmodul</span><span>${S.radioOk?esc(S.radioName||'OK'):'nicht gefunden'}${S.platform==='pi'?' · <a href="/hardware">Bericht</a>':''}</span></div>
+  <div class="row"><span>Uhrzeit</span><span>${S.timeOk?esc(S.date+' '+S.time):'nicht synchron'}</span></div>
+  <div class="row"><span>Version</span><span>${esc(S.version)}</span></div>
+  <div class="chips"><button class="btn sec sm" onclick="sys('restart','Neu starten?')">Neu starten</button>
+  ${S.platform==='pi'?'':`<button class="btn danger sm" onclick="sys('wifireset','WLAN-Zugang löschen? Danach erscheint wieder das WLAN „Rollladen-Setup“.')">WLAN zurücksetzen</button>`}</div></div>`;
+  $('#main').innerHTML=h;
+}
+function parseCodes(v){return v.split(/[\s,;]+/).map(x=>x.trim().toUpperCase()).filter(x=>/^[0-9A-F]{1,10}$/.test(x)).map(x=>x.padStart(10,'0'))}
+function setCodes(i,b,v){S.devices[i][b]=parseCodes(v);saveCfg('Codes gespeichert')}
+function derive(i){
+  const d=S.devices[i]; if(!hasCode(d,'up')){toast('Erst „Hoch“ anlernen');return}
+  const p=d.up[0].slice(0,8); d.stop=[p+'55']; d.down=[p+'33']; saveCfg('Abgeleitet – bitte testen');
+}
+function addDev(){S.devices.push({name:'Rollladen '+(S.devices.length+1),up:[],stop:[],down:[]});saveCfg('Hinzugefügt')}
+function delDev(i){if(!confirm('Rollladen entfernen?'))return;S.devices.splice(i,1);S.schedules.forEach(s=>{if(s.dev===i)s.dev=-1;else if(s.dev>i)s.dev--});saveCfg('Entfernt')}
+function pasteLoc(v){const m=v.match(/(-?\d+[.,]\d+)\s*[,; ]\s*(-?\d+[.,]\d+)/);if(!m){toast('Format: 53.53, 8.11');return}$('#lat').value=m[1].replace(',','.');$('#lon').value=m[2].replace(',','.')}
+function saveLoc(){const la=parseFloat($('#lat').value),lo=parseFloat($('#lon').value);if(isNaN(la)||isNaN(lo)||Math.abs(la)>90||Math.abs(lo)>180){toast('Ungültige Koordinaten');return}S.cfg.lat=la;S.cfg.lon=lo;saveCfg('Standort gespeichert')}
+function saveRadio(){const c=S.cfg;c.repeats=+$('#rep').value||6;c.timing={hh:+$('#thh').value,hl:+$('#thl').value,s:+$('#ts').value,l:+$('#tl').value,gap:+$('#tgap').value};saveCfg('Gespeichert')}
+async function sys(what,q){if(!confirm(q))return;try{await post('/api/'+what,{});toast('OK – Gerät startet neu')}catch(e){toast(e.message)}}
+
+// ---------- Anlernen ----------
+let LT=null;
+async function learnStart(i,b){
+  try{await post('/api/learn',{dev:i,btn:b})}catch(e){toast(e.message);return}
+  editing=true;
+  $('#modal').innerHTML=`<div class="modal"><div class="sheet" style="text-align:center">
+   <h2>Anlernen: ${BNAME[b]}</h2><p>Jetzt auf der Original-Fernbedienung<br><b style="font-size:22px">${BNAME[b]}</b><br>kurz drücken.</p>
+   <div class="count" id="lc">15</div><p class="mut" id="lm">Warte auf Signal…</p>
+   <div class="acts"><button class="btn sec" id="lb" onclick="learnCancel()">Abbrechen</button></div></div></div>`;
+  LT=setInterval(learnPoll,600);
+}
+async function learnPoll(){
+  let st; try{st=await (await fetch('/api/state',{cache:'no-store'})).json()}catch(e){return}
+  S=st; const l=st.learn;
+  if(l.active){$('#lc').textContent=l.remaining;$('#lm').textContent=l.msg;return}
+  clearInterval(LT);LT=null;
+  $('#lc').textContent=l.ok?'✓':'✗';$('#lc').style.color=l.ok?'var(--ok)':'var(--warn)';
+  $('#lm').textContent=l.msg;$('#lb').textContent='Fertig';$('#lb').onclick=()=>{closeEd();render()};
+}
+async function learnCancel(){if(LT)clearInterval(LT);LT=null;try{await post('/api/learn',{cancel:1})}catch(e){}closeEd();load()}
+
+// ---------- Navigation ----------
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  tab=b.dataset.t;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('act',x===b));render();window.scrollTo(0,0);
+});
+setInterval(()=>{if(!editing&&tab!=='set'&&!document.hidden)load()},15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!editing)load()});
+load();
+</script>
+</body>
+</html>

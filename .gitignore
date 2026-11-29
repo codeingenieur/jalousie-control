@@ -1,0 +1,10 @@
+# PlatformIO (ESP32-Version)
+.pio/
+.vscode/
+src/web_ui.h
+
+# Python
+__pycache__/
+*.pyc
+
+.DS_Store
