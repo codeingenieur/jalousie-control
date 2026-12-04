@@ -8,24 +8,27 @@ Zusätzliche Python-Pakete aus dem Internet sind nicht nötig. Alles kommt aus R
 
 Zu Hause vorbereiten. Vor Ort nur die Karte einstecken und den Strom einschalten.
 
-**Zu Hause:**
+**Zu Hause (ein Schritt):**
 
-1. Eine **neue microSD-Karte** (≥ 8 GB) nehmen. Die alte Karte im Pi bleibt so als Reserve unangetastet.
-2. [Raspberry Pi Imager](https://www.raspberrypi.com/software/) öffnen:
-   - Gerät: das Pi-Modell (steht auf der Platine). Falls unbekannt: Raspberry Pi 4.
-   - Betriebssystem: **Raspberry Pi OS Lite (64-bit)**. Nur Pi 1, Pi 2 und der erste Pi Zero brauchen die 32-bit-Version.
-   - Bei den Einstellungen bzw. „Anpassen“ eintragen:
-     - Hostname **rollladen**
-     - Benutzername und Passwort (frei wählbar, aufschreiben)
-     - **WLAN-Name und -Passwort von Papas WLAN**, Land DE
-     - Zeitzone Europe/Berlin
-     - **SSH** einschalten (mit Passwort)
-3. Schreiben lassen. Danach die Karte **wieder in den Mac stecken**; sie erscheint als `bootfs`. Dann:
-   ```bash
-   ./pi/prepare_sd.sh --ort "53.5300, 8.1100"
-   ```
-   (Koordinaten von Papas Haus aus Google Maps; `--ort` kann man auch weglassen und später in der Website eintragen.)
-   Das Skript kopiert alles auf die Karte, schaltet SPI ein und wirft die Karte aus.
+Eine **neue microSD-Karte** (≥ 8 GB) in den Mac stecken. Die alte Karte im Pi bleibt so als Reserve unangetastet. Dann:
+
+```bash
+./pi/make_sd.sh --ort "53.5300, 8.1100"
+```
+
+Die Koordinaten von Papas Haus kommen aus Google Maps. `--ort` kann man auch weglassen und den Standort später in der Website eintragen.
+Das Skript fragt im Terminal nach der Karte, dem Benutzernamen, dem WLAN-Namen und dem WLAN-Passwort und zeigt eine Zusammenfassung.
+Erst nach der Eingabe von `ja` schreibt es. Dann:
+
+- lädt es das aktuelle **Raspberry Pi OS Lite (64-bit)** herunter (läuft auf Pi 3, 4, 5 und Zero 2) und schreibt es mit dem Raspberry Pi Imager auf die Karte, inklusive Prüfung
+- stellt es Hostname **rollladen**, Zeitzone, Tastatur und WLAN ein
+- schaltet es SSH ein, aber **nur mit dem SSH-Schlüssel dieses Macs**, ohne Passwort. Fehlt der Schlüssel, legt es ihn nach Rückfrage an.
+- legt es die Rollladen-Steuerung dazu, schaltet SPI ein und wirft die Karte aus
+
+Zum Schreiben fragt macOS einmal nach dem Admin-Passwort des Macs. Mit `--dry-run` zeigt das Skript nur, was es tun würde.
+
+*Alternativ von Hand:* Im Imager schreiben (Hostname, Benutzer, WLAN, SSH bei „Anpassen“ eintragen), die Karte wieder einstecken und
+`./pi/prepare_sd.sh --ort "…"` ausführen.
 
 **Vor Ort:**
 
@@ -43,6 +46,20 @@ Steht dort nichts, hat der Pi das WLAN nicht gefunden (Name/Passwort prüfen, no
 Sende-Pin nicht automatisch erkennen. Dann vor Ort die Pins nachtragen, der Bericht unter `/hardware` nennt den Befehl:
 ```bash
 ./pi/install.sh --tx-pin 17 --rx-pin 27 BENUTZER@rollladen.local
+```
+
+## Fernsteuerung vom Mac
+
+Im selben Netz wie der Pi, ohne Passwort-Eingaben (Ziel steht nach `make_sd.sh` in `.pi-target`):
+
+```bash
+./pi/pi.sh status          # Website, Funkmodul, Dienst, Erstinstallation
+./pi/pi.sh wait            # nach dem ersten Einschalten warten, bis alles läuft
+./pi/pi.sh update          # aktuellen Stand aufspielen; Codes, Zeitplan, Funkmodul bleiben
+./pi/pi.sh logs            # Log von Dienst und Erstinstallation
+./pi/pi.sh hardware        # Bericht der Funkmodul-Erkennung
+./pi/pi.sh restart         # Dienst neu starten (reboot: ganzer Pi)
+./pi/pi.sh send down       # Rollläden fahren (up/stop/down, optional Gerätenummer)
 ```
 
 ## Variante B: Installation vom Mac auf einen laufenden Pi
@@ -117,7 +134,9 @@ PYTHONPATH=pi ROLLLADEN_PORT=8099 ROLLLADEN_HW=/tmp/hw.json ROLLLADEN_STATE=/tmp
 ## Aufbau
 
 ```
-pi/prepare_sd.sh       SD-Karte vorbereiten (Variante A)
+pi/make_sd.sh          SD-Karte in einem Schritt erstellen (Variante A)
+pi/pi.sh               Fernsteuerung: Status, Update, Logs, Neustart
+pi/prepare_sd.sh       Rollladen-Dateien auf eine geflashte Karte legen
 pi/firstboot/          Erststart-Installation auf der Karte
 pi/install.sh          vom Mac auf laufenden Pi spielen (Variante B)
 pi/setup_pi.sh         läuft auf dem Pi (Pakete, SPI, Erkennung, Dienst)

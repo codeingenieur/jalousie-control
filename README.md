@@ -1,6 +1,6 @@
 # Rollladen-Steuerung (Nobily / Dooya 433 MHz)
 
-> **Raspberry Pi statt ESP32?** Siehe [pi/README.md](pi/README.md). SD-Karte vorbereiten mit `./pi/prepare_sd.sh`, dann einstecken und fertig.
+> **Raspberry Pi statt ESP32?** Siehe [pi/README.md](pi/README.md). SD-Karte erstellen mit `./pi/make_sd.sh`, dann in den Pi stecken und fertig.
 
 Kleine Website, die direkt auf einem ESP32 läuft. Damit lassen sich die Nobily-Funkrollläden
 vom Handy aus steuern, ohne Cloud, Server oder App. Mit dabei ist eine Zeitschaltuhr
